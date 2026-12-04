@@ -103,8 +103,8 @@ export default function SortFilterBar({
             <Button variant="outline" className="h-11 flex-1 rounded-lg" onClick={onClearBrands}>
               Clear
             </Button>
-            <SheetClose asChild>
-              <Button className="h-11 flex-1 rounded-lg">Show results</Button>
+            <SheetClose render={<Button className="h-11 flex-1 rounded-lg" />}>
+              Show results
             </SheetClose>
           </div>
         </SheetContent>

@@ -43,10 +43,10 @@ export default function Header() {
     <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center px-4">
       <div className="flex items-center justify-start gap-1">
         <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Open menu">
-              <Menu className="size-5" />
-            </Button>
+          <SheetTrigger
+            render={<Button variant="ghost" size="icon" aria-label="Open menu" />}
+          >
+            <Menu className="size-5" />
           </SheetTrigger>
 
           <SheetContent side="left" className="w-72 bg-white p-0">
@@ -56,17 +56,20 @@ export default function Header() {
 
             <nav aria-label="Menu" className="flex flex-col p-2">
               {menuItems.map(({ id, label, icon: Icon }) => (
-                <SheetClose asChild key={id}>
-                  <button
-                    onClick={() => setActive(id)}
-                    aria-current={active === id ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-base font-medium transition-colors ${
-                      active === id ? "bg-black text-white" : "text-black hover:bg-black/5"
-                    }`}
-                  >
-                    <Icon className={`size-5 ${active === id ? "text-red-500" : ""}`} />
-                    {label}
-                  </button>
+                <SheetClose
+                  key={id}
+                  render={
+                    <button
+                      onClick={() => setActive(id)}
+                      aria-current={active === id ? "page" : undefined}
+                      className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-base font-medium transition-colors ${
+                        active === id ? "bg-black text-white" : "text-black hover:bg-black/5"
+                      }`}
+                    />
+                  }
+                >
+                  <Icon className={`size-5 ${active === id ? "text-red-500" : ""}`} />
+                  {label}
                 </SheetClose>
               ))}
             </nav>

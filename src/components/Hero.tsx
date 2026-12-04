@@ -22,8 +22,12 @@ export default function Hero({ image, alt, title, text }: HeroProps) {
         <p className="max-w-[24em] text-sm font-medium text-white/90">{text}</p>
         <div className="flex justify-end">
           <div className="flex gap-2">
-            <Button asChild className="rounded-full px-6">
-              <Link to="/shop">Shop now</Link>
+            <Button
+              nativeButton={false}
+              render={<Link to="/shop" />}
+              className="rounded-full px-6"
+            >
+              Shop now
             </Button>
           </div>
         </div>

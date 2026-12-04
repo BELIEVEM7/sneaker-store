@@ -1,0 +1,724 @@
+diff --git a/.env.example b/.env.example
+new file mode 100644
+index 0000000..9943698
+--- /dev/null
++++ b/.env.example
+@@ -0,0 +1 @@
++VITE_STRIPE_PUBLISHABLE_KEY=pk_test_51YourKeyHere
+diff --git a/.gitignore b/.gitignore
+index a547bf3..7c34ecb 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -22,3 +22,8 @@ dist-ssr
+ *.njsproj
+ *.sln
+ *.sw?
++
++# Env files (keep .env.example committed)
++.env
++.env.*
++!.env.example
+diff --git a/package.json b/package.json
+index e4ad1bc..6f9385a 100644
+--- a/package.json
++++ b/package.json
+@@ -13,6 +13,8 @@
+     "@base-ui/react": "^1.9.0",
+     "@fontsource-variable/dm-sans": "^5.3.0",
+     "@fontsource-variable/source-sans-3": "^5.3.1",
++    "@stripe/react-stripe-js": "^8.0.0",
++    "@stripe/stripe-js": "^10.5.0",
+     "@tailwindcss/vite": "^4.3.5",
+     "class-variance-authority": "^0.7.1",
+     "cn": "^0.5.2",
+diff --git a/src/components/CartSheet.tsx b/src/components/CartSheet.tsx
+index 90c7521..0684d00 100644
+--- a/src/components/CartSheet.tsx
++++ b/src/components/CartSheet.tsx
+@@ -1,3 +1,4 @@
++import { useState } from "react"
+ import { Link } from "react-router-dom"
+ import { Check, Footprints, Heart, Minus, Plus, RotateCcw, Trash2 } from "lucide-react"
+ import { Button } from "./ui/button"
+@@ -11,167 +12,210 @@ import {
+ import { useCart } from "../context/CardContext"
+ import { sneakers } from "../data/sneakers"
+ import { formatPrice } from "../lib/money"
++import StripeCheckout from "./StripeCheckout"
++import type { CheckoutItem } from "../types/checkout"
+ 
+ const stepBtn = "grid size-8 place-items-center rounded-lg border border-black/30 text-black"
+ const DELIVERY_HANDLING_FEE = 15
+ 
++// Demo item for the Stripe checkout (ZAR). Swap for real cart data when the backend exists.
++const cartItem: CheckoutItem = {
++  id: "1",
++  name: "Jordan 1 Retro High OG",
++  code: "DZ5485-612",
++  size: "UK 9",
++  price: 2999,
++  quantity: 1,
++}
++
+ export default function CartSheet() {
+   const { items, subtotal, isOpen, setOpen, setQty, remove } = useCart()
+   const suggestions = sneakers.filter((s) => !items.some((i) => i.id === s.id)).slice(0, 2)
++  const [showStripe, setShowStripe] = useState<boolean>(false)
++
++  const handleCheckoutClick = async (): Promise<void> => {
++    // Real flow (once the backend exists): create the PaymentIntent here and pass
++    // clientSecret to <StripeCheckout />. With Elements deferred mode the secret is
++    // instead fetched at pay time via createPaymentIntent() in src/lib/payments.ts:
++    //
++    // const res = await fetch("/api/create-payment-intent", {
++    //   method: "POST",
++    //   headers: { "Content-Type": "application/json" },
++    //   body: JSON.stringify({ amount: cartItem.price * cartItem.quantity * 100, currency: "zar" }),
++    // })
++    // const data = (await res.json()) as { clientSecret: string }
++    setShowStripe(true)
++  }
++
++  const handleOpenChange = (open: boolean): void => {
++    setOpen(open)
++    if (!open) setShowStripe(false) // always reopen on the cart, not mid-payment
++  }
+ 
+   return (
+-    <Sheet open={isOpen} onOpenChange={setOpen}>
++    <Sheet open={isOpen} onOpenChange={handleOpenChange}>
+       <SheetContent
+         side="right"
+         className="w-[min(20rem,100vw)] gap-0 overflow-hidden border-0 bg-white p-5 text-black"
+       >
+-        <div className="mb-4 flex shrink-0 items-center pr-12">
+-          {items.length > 0 ? (
+-            <SheetTitle className="inline-flex items-center gap-2 rounded-none bg-lime-300 px-4 py-2 text-base font-bold tracking-normal text-black normal-case">
+-              <Check className="size-4 shrink-0 text-[#004B23]" />
+-              Added to bag
+-            </SheetTitle>
+-          ) : (
+-            <SheetTitle className="sr-only">Your cart</SheetTitle>
+-          )}
+-        </div>
++        {showStripe ? (
++          <StripeCheckout
++            total={cartItem.price * cartItem.quantity}
++            cartItem={cartItem}
++            onClose={() => setShowStripe(false)}
++          />
++        ) : (
++          <>
++          <div className="mb-4 flex shrink-0 items-center pr-12">
++            {items.length > 0 ? (
++              <SheetTitle className="inline-flex items-center gap-2 rounded-none bg-lime-300 px-4 py-2 text-base font-bold tracking-normal text-black normal-case">
++                <Check className="size-4 shrink-0 text-[#004B23]" />
++                Added to bag
++              </SheetTitle>
++            ) : (
++              <SheetTitle className="sr-only">Your cart</SheetTitle>
++            )}
++          </div>
+ 
+-        <div className="min-h-0 flex-1 overflow-y-auto">
+-          <SheetDescription className="sr-only">Review the pairs in your cart</SheetDescription>
++          <div className="min-h-0 flex-1 overflow-y-auto">
++            <SheetDescription className="sr-only">Review the pairs in your cart</SheetDescription>
+ 
+-          {items.length === 0 ? (
+-            <p className="py-10 text-center text-sm text-black/50">Your cart is empty.</p>
+-          ) : (
+-            <ul className="space-y-3">
+-              {items.map((i) => (
+-                <li key={i.id} className="flex gap-3 rounded-2xl border border-black/15 p-3">
+-                  <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-neutral-100">
+-                    {i.image ? (
+-                      <img src={i.image} alt="" className="h-full w-full object-cover" />
+-                    ) : (
+-                      <Footprints className="size-8 text-black/20" />
+-                    )}
+-                  </div>
++            {items.length === 0 ? (
++              <p className="py-10 text-center text-sm text-black/50">Your cart is empty.</p>
++            ) : (
++              <ul className="space-y-3">
++                {items.map((i) => (
++                  <li key={i.key} className="flex gap-3 rounded-2xl border border-black/15 p-3">
++                    <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-neutral-100">
++                      {i.image ? (
++                        <img src={i.image} alt="" className="h-full w-full object-cover" />
++                      ) : (
++                        <Footprints className="size-8 text-black/20" />
++                      )}
++                    </div>
+ 
+-                  <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+-                    <div className="flex items-start justify-between gap-2">
+-                      <div className="min-w-0">
+-                        <p className="line-clamp-2 font-semibold leading-tight">{i.name}</p>
+-                        <p className="text-sm text-black/50">
+-                          {i.brand} · Size: {i.size}
+-                        </p>
++                    <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
++                      <div className="flex items-start justify-between gap-2">
++                        <div className="min-w-0">
++                          <p className="line-clamp-2 font-semibold leading-tight">{i.name}</p>
++                          <p className="text-sm text-black/50">
++                            {i.brand} · Size: {i.size}
++                          </p>
++                        </div>
++                        <button aria-label="Save for later" className="text-black/50">
++                          <Heart className="size-5" />
++                        </button>
+                       </div>
+-                      <button aria-label="Save for later" className="text-black/50">
+-                        <Heart className="size-5" />
+-                      </button>
+-                    </div>
+ 
+-                    <div className="flex items-center justify-between gap-2">
+-                      <div className="flex items-center gap-2">
+-                        {i.qty === 1 ? (
++                      <div className="flex items-center justify-between gap-2">
++                        <div className="flex items-center gap-2">
++                          {i.qty === 1 ? (
++                            <button
++                              aria-label={`Remove ${i.name}`}
++                              className={stepBtn}
++                              onClick={() => remove(i.key)}
++                            >
++                              <Trash2 className="size-4" />
++                            </button>
++                          ) : (
++                            <button
++                              aria-label="Decrease quantity"
++                              className={stepBtn}
++                              onClick={() => setQty(i.key, i.qty - 1)}
++                            >
++                              <Minus className="size-4" />
++                            </button>
++                          )}
++                          <span className="w-4 text-center font-semibold">{i.qty}</span>
+                           <button
+-                            aria-label={`Remove ${i.name}`}
++                            aria-label="Increase quantity"
+                             className={stepBtn}
+-                            onClick={() => remove(i.id)}
++                            onClick={() => setQty(i.key, i.qty + 1)}
+                           >
+-                            <Trash2 className="size-4" />
++                            <Plus className="size-4" />
+                           </button>
+-                        ) : (
+-                          <button
+-                            aria-label="Decrease quantity"
+-                            className={stepBtn}
+-                            onClick={() => setQty(i.id, i.qty - 1)}
+-                          >
+-                            <Minus className="size-4" />
+-                          </button>
+-                        )}
+-                        <span className="w-4 text-center font-semibold">{i.qty}</span>
+-                        <button
+-                          aria-label="Increase quantity"
+-                          className={stepBtn}
+-                          onClick={() => setQty(i.id, i.qty + 1)}
+-                        >
+-                          <Plus className="size-4" />
+-                        </button>
++                        </div>
+                       </div>
+                     </div>
+-                  </div>
+-                </li>
+-              ))}
+-            </ul>
+-          )}
+-
+-          {suggestions.length > 0 && (
+-            <section className="mt-5" aria-label="You may also like">
+-              <h3 className="mb-2 text-lg font-bold">You may also like</h3>
+-              <div className="grid grid-cols-2 gap-3">
+-                {suggestions.map((s) => (
+-                  <div key={s.id} className="rounded-2xl border border-black/15 p-2.5">
+-                    <div className="mb-2 grid h-20 place-items-center rounded-xl bg-neutral-100">
+-                      <Footprints className="size-7 text-black/20" />
+-                    </div>
+-                    <p className="line-clamp-2 min-h-[2.25rem] text-sm leading-tight">{s.name}</p>
+-                    <div className="mt-2">
+-                      <span className="text-sm font-semibold">{formatPrice(s.price)}</span>
+-                    </div>
+-                  </div>
++                  </li>
+                 ))}
+-              </div>
+-            </section>
+-          )}
+-
+-          {items.length > 0 && (
+-            <section className="mt-5 border-y border-neutral-300 py-4" aria-label="Returns">
+-              <div className="flex items-center gap-2 text-sm">
+-                <RotateCcw className="size-4 shrink-0" />
+-                <span className="whitespace-nowrap">Free returns.</span>
+-                <details className="ml-auto shrink-0">
+-                  <summary className="cursor-pointer underline">Learn More</summary>
+-                  <p className="mt-2 text-black/60">Return eligible items within 30 days.</p>
+-                </details>
+-              </div>
+-            </section>
+-          )}
++              </ul>
++            )}
+ 
+-          {items.length > 0 && (
+-            <section className="mt-5" aria-label="Summary">
+-              <h3 className="text-lg font-bold">Summary</h3>
+-              <dl className="mt-3 space-y-3 text-sm">
+-                <div className="flex items-center justify-between">
+-                  <dt>Subtotal</dt>
+-                  <dd className="font-semibold">{formatPrice(subtotal)}</dd>
+-                </div>
+-                <div className="flex items-center justify-between gap-3">
+-                  <dt>Estimated delivery &amp; handling</dt>
+-                  <dd className="shrink-0 font-semibold">{formatPrice(DELIVERY_HANDLING_FEE)}</dd>
++            {suggestions.length > 0 && (
++              <section className="mt-5" aria-label="You may also like">
++                <h3 className="mb-2 text-lg font-bold">You may also like</h3>
++                <div className="grid grid-cols-2 gap-3">
++                  {suggestions.map((s) => (
++                    <div key={s.id} className="rounded-2xl border border-black/15 p-2.5">
++                      <div className="mb-2 grid h-20 place-items-center rounded-xl bg-neutral-100">
++                        <Footprints className="size-7 text-black/20" />
++                      </div>
++                      <p className="line-clamp-2 min-h-[2.25rem] text-sm leading-tight">{s.name}</p>
++                      <div className="mt-2">
++                        <span className="text-sm font-semibold">{formatPrice(s.price)}</span>
++                      </div>
++                    </div>
++                  ))}
+                 </div>
+-                <div className="flex items-center justify-between border-t border-neutral-200 pt-3 text-base font-bold">
+-                  <dt>Total</dt>
+-                  <dd>{formatPrice(subtotal + DELIVERY_HANDLING_FEE)}</dd>
++              </section>
++            )}
++
++            {items.length > 0 && (
++              <section className="mt-5 border-y border-neutral-300 py-4" aria-label="Returns">
++                <div className="flex items-center gap-2 text-sm">
++                  <RotateCcw className="size-4 shrink-0" />
++                  <span className="whitespace-nowrap">Free returns.</span>
++                  <details className="ml-auto shrink-0">
++                    <summary className="cursor-pointer underline">Learn More</summary>
++                    <p className="mt-2 text-black/60">Return eligible items within 30 days.</p>
++                  </details>
+                 </div>
+-              </dl>
+-            </section>
+-          )}
+-        </div>
++              </section>
++            )}
++
++            {items.length > 0 && (
++              <section className="mt-5" aria-label="Summary">
++                <h3 className="text-lg font-bold">Summary</h3>
++                <dl className="mt-3 space-y-3 text-sm">
++                  <div className="flex items-center justify-between">
++                    <dt>Subtotal</dt>
++                    <dd className="font-semibold">{formatPrice(subtotal)}</dd>
++                  </div>
++                  <div className="flex items-center justify-between gap-3">
++                    <dt>Estimated delivery &amp; handling</dt>
++                    <dd className="shrink-0 font-semibold">{formatPrice(DELIVERY_HANDLING_FEE)}</dd>
++                  </div>
++                  <div className="flex items-center justify-between border-t border-neutral-200 pt-3 text-base font-bold">
++                    <dt>Total</dt>
++                    <dd>{formatPrice(subtotal + DELIVERY_HANDLING_FEE)}</dd>
++                  </div>
++                </dl>
++              </section>
++            )}
++          </div>
+ 
+-        <div className="mt-auto shrink-0 space-y-2 border-t border-black/10 bg-white pt-4">
+-          <Button
+-            disabled={items.length === 0}
+-            className="h-12 w-full rounded-full bg-black text-base font-bold tracking-wide text-white hover:bg-black/85 disabled:opacity-100"
+-          >
+-            CHECKOUT
+-          </Button>
+-          <SheetClose
+-            render={
+-              <Link
+-                to="/shop"
+-                className="inline-flex h-12 w-full items-center justify-center rounded-full border border-black text-base font-bold tracking-wide text-black transition-colors hover:bg-neutral-100"
+-              />
+-            }
+-          >
+-            KEEP SHOPPING
+-          </SheetClose>
+-        </div>
++          <div className="mt-auto shrink-0 space-y-2 border-t border-black/10 bg-white pt-4">
++            <Button
++              disabled={items.length === 0}
++              onClick={handleCheckoutClick}
++              className="h-12 w-full rounded-full bg-black text-base font-bold tracking-wide text-white hover:bg-black/85 disabled:opacity-100"
++            >
++              CHECKOUT
++            </Button>
++            <SheetClose
++              render={
++                <Link
++                  to="/shop"
++                  className="inline-flex h-12 w-full items-center justify-center rounded-full border border-black text-base font-bold tracking-wide text-black transition-colors hover:bg-neutral-100"
++                />
++              }
++            >
++              KEEP SHOPPING
++            </SheetClose>
++          </div>
++          </>
++        )}
+       </SheetContent>
+     </Sheet>
+   )
+diff --git a/src/components/Header.tsx b/src/components/Header.tsx
+index 00298c2..afbb59f 100644
+--- a/src/components/Header.tsx
++++ b/src/components/Header.tsx
+@@ -43,10 +43,10 @@ export default function Header() {
+     <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center px-4">
+       <div className="flex items-center justify-start gap-1">
+         <Sheet>
+-          <SheetTrigger asChild>
+-            <Button variant="ghost" size="icon" aria-label="Open menu">
+-              <Menu className="size-5" />
+-            </Button>
++          <SheetTrigger
++            render={<Button variant="ghost" size="icon" aria-label="Open menu" />}
++          >
++            <Menu className="size-5" />
+           </SheetTrigger>
+ 
+           <SheetContent side="left" className="w-72 bg-white p-0">
+@@ -56,17 +56,20 @@ export default function Header() {
+ 
+             <nav aria-label="Menu" className="flex flex-col p-2">
+               {menuItems.map(({ id, label, icon: Icon }) => (
+-                <SheetClose asChild key={id}>
+-                  <button
+-                    onClick={() => setActive(id)}
+-                    aria-current={active === id ? "page" : undefined}
+-                    className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-base font-medium transition-colors ${
+-                      active === id ? "bg-black text-white" : "text-black hover:bg-black/5"
+-                    }`}
+-                  >
+-                    <Icon className={`size-5 ${active === id ? "text-red-500" : ""}`} />
+-                    {label}
+-                  </button>
++                <SheetClose
++                  key={id}
++                  render={
++                    <button
++                      onClick={() => setActive(id)}
++                      aria-current={active === id ? "page" : undefined}
++                      className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-base font-medium transition-colors ${
++                        active === id ? "bg-black text-white" : "text-black hover:bg-black/5"
++                      }`}
++                    />
++                  }
++                >
++                  <Icon className={`size-5 ${active === id ? "text-red-500" : ""}`} />
++                  {label}
+                 </SheetClose>
+               ))}
+             </nav>
+diff --git a/src/components/Hero.tsx b/src/components/Hero.tsx
+index 80a47af..36cf2eb 100644
+--- a/src/components/Hero.tsx
++++ b/src/components/Hero.tsx
+@@ -22,8 +22,12 @@ export default function Hero({ image, alt, title, text }: HeroProps) {
+         <p className="max-w-[24em] text-sm font-medium text-white/90">{text}</p>
+         <div className="flex justify-end">
+           <div className="flex gap-2">
+-            <Button asChild className="rounded-full px-6">
+-              <Link to="/shop">Shop now</Link>
++            <Button
++              nativeButton={false}
++              render={<Link to="/shop" />}
++              className="rounded-full px-6"
++            >
++              Shop now
+             </Button>
+           </div>
+         </div>
+diff --git a/src/components/SortFillterBar.tsx b/src/components/SortFillterBar.tsx
+index 51b220e..1910a9d 100644
+--- a/src/components/SortFillterBar.tsx
++++ b/src/components/SortFillterBar.tsx
+@@ -103,8 +103,8 @@ export default function SortFilterBar({
+             <Button variant="outline" className="h-11 flex-1 rounded-lg" onClick={onClearBrands}>
+               Clear
+             </Button>
+-            <SheetClose asChild>
+-              <Button className="h-11 flex-1 rounded-lg">Show results</Button>
++            <SheetClose render={<Button className="h-11 flex-1 rounded-lg" />}>
++              Show results
+             </SheetClose>
+           </div>
+         </SheetContent>
+diff --git a/src/components/StripeCheckout.tsx b/src/components/StripeCheckout.tsx
+new file mode 100644
+index 0000000..181bbaf
+--- /dev/null
++++ b/src/components/StripeCheckout.tsx
+@@ -0,0 +1,147 @@
++import { useState, type FormEvent } from "react"
++import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js"
++import type { StripeElementsOptions } from "@stripe/stripe-js"
++import { Check } from "lucide-react"
++import { stripePromise } from "../lib/stripe"
++import { createPaymentIntent, IS_MOCK_PAYMENTS } from "../lib/payments"
++import type { CheckoutItem } from "../types/checkout"
++
++interface StripeCheckoutProps {
++  total: number // whole rand
++  cartItem: CheckoutItem
++  onClose: () => void
++}
++
++interface CheckoutFormProps {
++  total: number
++  cartItem: CheckoutItem
++  onClose: () => void
++}
++
++const formatRand = (n: number): string => `R${n.toLocaleString("en-ZA")}`
++
++function CheckoutForm({ total, cartItem, onClose }: CheckoutFormProps) {
++  const stripe = useStripe()
++  const elements = useElements()
++  const [isProcessing, setIsProcessing] = useState<boolean>(false)
++  const [errorMessage, setErrorMessage] = useState<string | null>(null)
++  const [isSuccess, setIsSuccess] = useState<boolean>(false)
++
++  const handlePay = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
++    e.preventDefault()
++    if (!stripe || !elements) return
++
++    setIsProcessing(true)
++    setErrorMessage(null)
++
++    try {
++      // 1. Validate the form fields and collect the payment details.
++      const { error: submitError } = await elements.submit()
++      if (submitError) {
++        setErrorMessage(submitError.message ?? "Please check your payment details.")
++        return
++      }
++
++      // 2. Ask the backend to create the PaymentIntent (mocked for the demo).
++      const { clientSecret } = await createPaymentIntent(Math.round(total * 100), "zar")
++
++      if (IS_MOCK_PAYMENTS) {
++        setIsSuccess(true)
++        return
++      }
++
++      // 3. Confirm. redirect: "if_required" keeps the user inside the sheet unless
++      //    the payment method needs a redirect (then Stripe uses return_url).
++      const { error } = await stripe.confirmPayment({
++        elements,
++        clientSecret,
++        confirmParams: { return_url: `${window.location.origin}/success` },
++        redirect: "if_required",
++      })
++
++      if (error) {
++        setErrorMessage(error.message ?? "Payment failed. Please try again.")
++        return
++      }
++      setIsSuccess(true)
++    } catch (err: unknown) {
++      setErrorMessage(err instanceof Error ? err.message : "Something went wrong. Please try again.")
++    } finally {
++      setIsProcessing(false)
++    }
++  }
++
++  if (isSuccess) {
++    return (
++      <div className="flex flex-1 flex-col items-center justify-center gap-3 py-10 text-center">
++        <div className="grid size-14 place-items-center rounded-full bg-lime-300">
++          <Check className="size-7 text-[#004B23]" />
++        </div>
++        <h3 className="text-xl font-bold">Payment successful</h3>
++        <p className="text-sm text-black/60">
++          {cartItem.name} • {cartItem.size}
++        </p>
++        <button
++          type="button"
++          onClick={onClose}
++          className="mt-4 w-full rounded-full bg-black py-4 font-bold text-white"
++        >
++          DONE
++        </button>
++      </div>
++    )
++  }
++
++  return (
++    <form onSubmit={handlePay} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
++      <div className="mb-4 rounded-2xl border border-black/15 p-3">
++        <p className="font-semibold leading-tight">
++          {cartItem.name} • {cartItem.size} • {cartItem.code}
++        </p>
++        <p className="mt-1 text-sm text-black/50">
++          Qty {cartItem.quantity} · {formatRand(total)}
++        </p>
++      </div>
++
++      <PaymentElement />
++
++      {errorMessage && (
++        <p role="alert" className="mt-4 text-sm font-medium text-red-600">
++          {errorMessage}
++        </p>
++      )}
++
++      <button
++        type="submit"
++        disabled={!stripe || isProcessing}
++        className="w-full mt-6 bg-black text-white py-4 rounded-full font-bold disabled:opacity-60"
++      >
++        {isProcessing ? "PROCESSING..." : `PAY ${formatRand(total)}`}
++      </button>
++      <button
++        type="button"
++        onClick={onClose}
++        className="w-full mt-3 border border-black py-4 rounded-full font-bold"
++      >
++        KEEP SHOPPING
++      </button>
++    </form>
++  )
++}
++
++export default function StripeCheckout({ total, cartItem, onClose }: StripeCheckoutProps) {
++  // Deferred-intent mode: mode/amount/currency WITHOUT clientSecret.
++  // (Stripe throws if clientSecret is combined with these.)
++  const options: StripeElementsOptions = {
++    mode: "payment",
++    amount: Math.round(total * 100),
++    currency: "zar",
++    appearance: { theme: "stripe", variables: { borderRadius: "12px", colorPrimary: "#000000" } },
++  }
++
++  return (
++    <Elements stripe={stripePromise} options={options}>
++      <CheckoutForm total={total} cartItem={cartItem} onClose={onClose} />
++    </Elements>
++  )
++}
+diff --git a/src/lib/payments.ts b/src/lib/payments.ts
+new file mode 100644
+index 0000000..c9f24fe
+--- /dev/null
++++ b/src/lib/payments.ts
+@@ -0,0 +1,31 @@
++export interface PaymentIntentResponse {
++  clientSecret: string
++}
++
++/**
++ * Flip to false once /api/create-payment-intent exists.
++ * While true, StripeCheckout validates the card form with Stripe but does NOT
++ * confirm a payment (no real PaymentIntent exists without a backend).
++ */
++export const IS_MOCK_PAYMENTS = true
++
++/** Amount is in cents (R2 999 = 299900). */
++export async function createPaymentIntent(
++  amountInCents: number,
++  currency: "zar"
++): Promise<PaymentIntentResponse> {
++  // --- Real implementation (enable together with IS_MOCK_PAYMENTS = false) ---
++  // const res = await fetch("/api/create-payment-intent", {
++  //   method: "POST",
++  //   headers: { "Content-Type": "application/json" },
++  //   body: JSON.stringify({ amount: amountInCents, currency }),
++  // })
++  // if (!res.ok) throw new Error("Could not start payment. Please try again.")
++  // return (await res.json()) as PaymentIntentResponse
++
++  // --- Mock for the frontend demo ---
++  void amountInCents
++  void currency
++  await new Promise<void>((resolve) => setTimeout(resolve, 800))
++  return { clientSecret: "pi_mock_secret_mock" }
++}
+diff --git a/src/lib/stripe.ts b/src/lib/stripe.ts
+new file mode 100644
+index 0000000..ac89547
+--- /dev/null
++++ b/src/lib/stripe.ts
+@@ -0,0 +1,11 @@
++import { loadStripe, type Stripe } from "@stripe/stripe-js"
++
++const publishableKey: string | undefined = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY
++
++if (!publishableKey) {
++  throw new Error(
++    "Missing VITE_STRIPE_PUBLISHABLE_KEY. Add it to your .env file (publishable key only, never sk_...)."
++  )
++}
++
++export const stripePromise: Promise<Stripe | null> = loadStripe(publishableKey)
+diff --git a/src/types/checkout.ts b/src/types/checkout.ts
+new file mode 100644
+index 0000000..835034c
+--- /dev/null
++++ b/src/types/checkout.ts
+@@ -0,0 +1,9 @@
++/** Line item shown in the Stripe checkout view (distinct from the cart context's CartItem). */
++export interface CheckoutItem {
++  id: string
++  name: string
++  code: string
++  size: string
++  price: number // ZAR, whole rand
++  quantity: number
++}
+diff --git a/src/vite-env.d.ts b/src/vite-env.d.ts
+new file mode 100644
+index 0000000..e7040f9
+--- /dev/null
++++ b/src/vite-env.d.ts
+@@ -0,0 +1,9 @@
++/// <reference types="vite/client" />
++
++interface ImportMetaEnv {
++  readonly VITE_STRIPE_PUBLISHABLE_KEY: string
++}
++
++interface ImportMeta {
++  readonly env: ImportMetaEnv
++}
+diff --git a/tsconfig.app.json b/tsconfig.app.json
+index 6830b6f..b9fd73c 100644
+--- a/tsconfig.app.json
++++ b/tsconfig.app.json
+@@ -16,6 +16,12 @@
+     "noEmit": true,
+     "jsx": "react-jsx",
+ 
++    /* Path alias (must live here: tsc -b uses this file for src/) */
++    "paths": { "@/*": ["./src/*"] },
++
++    /* Type checking */
++    "strict": true,
++
+     /* Linting */
+     "noUnusedLocals": true,
+     "noUnusedParameters": true,

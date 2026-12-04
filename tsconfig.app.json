@@ -16,6 +16,12 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /* Path alias (must live here: tsc -b uses this file for src/) */
+    "paths": { "@/*": ["./src/*"] },
+
+    /* Type checking */
+    "strict": true,
+
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
