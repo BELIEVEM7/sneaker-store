@@ -1,0 +1,99 @@
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import {
+  Search,
+  Menu,
+  Home,
+  LayoutGrid,
+  Flame,
+  ShoppingBag,
+  User,
+  type LucideIcon,
+} from "lucide-react"
+import { Button } from "./ui/button"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "./ui/sheet"
+import Logo from "../components/Logo"
+import { useCart } from "../context/CardContext"
+
+interface MenuItem {
+  id: string
+  label: string
+  icon: LucideIcon
+}
+const menuItems: MenuItem[] = [
+  { id: "home", label: "Home", icon: Home },
+  { id: "shop", label: "Shop", icon: LayoutGrid },
+  { id: "drops", label: "Releases", icon: Flame },
+  { id: "bag", label: "Bag", icon: ShoppingBag },
+  { id: "me", label: "Profile", icon: User },
+]
+
+export default function Header() {
+  const [active, setActive] = useState<string>("home")
+  const { setOpen } = useCart()
+
+  return (
+    <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center px-4">
+      <div className="flex items-center justify-start gap-1">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label="Open menu">
+              <Menu className="size-5" />
+            </Button>
+          </SheetTrigger>
+
+          <SheetContent side="left" className="w-72 bg-white p-0">
+            <SheetHeader className="border-b border-black/10 p-5">
+              <SheetTitle className="text-xl font-black tracking-tighter">PLUG-INGS</SheetTitle>
+            </SheetHeader>
+
+            <nav aria-label="Menu" className="flex flex-col p-2">
+              {menuItems.map(({ id, label, icon: Icon }) => (
+                <SheetClose asChild key={id}>
+                  <button
+                    onClick={() => setActive(id)}
+                    aria-current={active === id ? "page" : undefined}
+                    className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-base font-medium transition-colors ${
+                      active === id ? "bg-black text-white" : "text-black hover:bg-black/5"
+                    }`}
+                  >
+                    <Icon className={`size-5 ${active === id ? "text-red-500" : ""}`} />
+                    {label}
+                  </button>
+                </SheetClose>
+              ))}
+            </nav>
+          </SheetContent>
+        </Sheet>
+
+        <Button variant="ghost" size="icon" aria-label="Search">
+          <Search className="size-5" />
+        </Button>
+      </div>
+
+      <Link to="/" aria-label="Home" className="justify-self-center">
+        <Logo />
+      </Link>
+
+      <div className="flex justify-end">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Open cart"
+          className="relative"
+          onClick={() => setOpen(true)}
+        >
+          <ShoppingBag className="size-5" />
+          <span className="absolute right-1 top-1 size-2 rounded-full bg-red-600" />
+        </Button>
+      </div>
+    </header>
+  )
+}
