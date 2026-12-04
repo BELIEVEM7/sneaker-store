@@ -73,16 +73,16 @@ export default function Header() {
           </SheetContent>
         </Sheet>
 
-        <Button variant="ghost" size="icon" aria-label="Search">
-          <Search className="size-5" />
-        </Button>
       </div>
 
       <Link to="/" aria-label="Home" className="justify-self-center">
         <Logo />
       </Link>
 
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-1">
+        <Button variant="ghost" size="icon" aria-label="Search">
+          <Search className="size-5" />
+        </Button>
         <Button
           variant="ghost"
           size="icon"

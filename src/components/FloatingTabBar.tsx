@@ -26,6 +26,8 @@ export default function FloatingTabBar() {
   const { pathname } = useLocation()
   const { count, isOpen, setOpen } = useCart()
 
+  if (pathname.startsWith("/shop/")) return null
+
   return (
     <nav
       aria-label="Primary"
