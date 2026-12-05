@@ -4,7 +4,7 @@ export const sneakers: Sneaker[] = [
   { id: 1, brand: "ASICS", name: "Gel-1130 Black/Pure Silver", price: 123, category: "Running", onSale: false },
   { id: 2, brand: "Jordan", name: "Air Jordan 4 Black Cat (2025)", price: 300, category: "Trainers", onSale: false },
   { id: 3, brand: "Jordan", name: "Air Jordan 11 Gamma Blue (2025)", price: 311, category: "Trainers", onSale: false },
-  { id: 4, brand: "Jordan", name: "Air Jordan 11 Legend Blue (2024)", price: 201, category: "Trainers", onSale: false },
+  { id: 4, brand: "Jordan", name: "Air Jordan 11 Legend Blue (2024)", price: 201, category: "Trainers", onSale: false, image: "https://cdn.flightclub.com/TEMPLATE/109644/1.jpg?w=750" },
   { id: 5, brand: "Jordan", name: "Air Jordan 4 White Cement (2025)", price: 252, category: "Trainers", onSale: false },
   { id: 6, brand: "ASICS", name: "Gel-1130 White/Pure Silver", price: 122, category: "Running", onSale: false },
   { id: 7, brand: "Jordan", name: "Air Jordan 5 Black Metallic Reimagined", price: 333, category: "Trainers", onSale: false },

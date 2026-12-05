@@ -4,23 +4,33 @@ import type { StripeElementsOptions } from "@stripe/stripe-js"
 import { Check } from "lucide-react"
 import { stripePromise } from "../lib/stripe"
 import { createPaymentIntent, IS_MOCK_PAYMENTS } from "../lib/payments"
+import { formatPrice } from "../lib/money"
 import type { CheckoutItem } from "../types/checkout"
 
 interface StripeCheckoutProps {
-  total: number // whole rand
+  total: number // whole USD
   cartItem: CheckoutItem
+  clientSecret: string
   onClose: () => void
 }
 
 interface CheckoutFormProps {
   total: number
   cartItem: CheckoutItem
+  clientSecret: string
   onClose: () => void
 }
 
-const formatRand = (n: number): string => `R${n.toLocaleString("en-ZA")}`
+const getErrorMessage = (err: unknown): string => {
+  if (typeof err === "string" && err) return err
+  if (typeof err === "object" && err !== null && "message" in err) {
+    const { message } = err as { message: unknown }
+    if (typeof message === "string" && message) return message
+  }
+  return "Something went wrong. Please try again."
+}
 
-function CheckoutForm({ total, cartItem, onClose }: CheckoutFormProps) {
+function CheckoutForm({ total, cartItem, clientSecret, onClose }: CheckoutFormProps) {
   const stripe = useStripe()
   const elements = useElements()
   const [isProcessing, setIsProcessing] = useState<boolean>(false)
@@ -43,7 +53,8 @@ function CheckoutForm({ total, cartItem, onClose }: CheckoutFormProps) {
       }
 
       // 2. Ask the backend to create the PaymentIntent (mocked for the demo).
-      const { clientSecret } = await createPaymentIntent(Math.round(total * 100), "zar")
+      const intent = await createPaymentIntent(Math.round(total * 100), "usd")
+      const resolvedClientSecret = clientSecret || intent.clientSecret
 
       if (IS_MOCK_PAYMENTS) {
         setIsSuccess(true)
@@ -54,7 +65,7 @@ function CheckoutForm({ total, cartItem, onClose }: CheckoutFormProps) {
       //    the payment method needs a redirect (then Stripe uses return_url).
       const { error } = await stripe.confirmPayment({
         elements,
-        clientSecret,
+        clientSecret: resolvedClientSecret,
         confirmParams: { return_url: `${window.location.origin}/success` },
         redirect: "if_required",
       })
@@ -65,7 +76,7 @@ function CheckoutForm({ total, cartItem, onClose }: CheckoutFormProps) {
       }
       setIsSuccess(true)
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : "Something went wrong. Please try again.")
+      setErrorMessage(getErrorMessage(err))
     } finally {
       setIsProcessing(false)
     }
@@ -99,7 +110,7 @@ function CheckoutForm({ total, cartItem, onClose }: CheckoutFormProps) {
           {cartItem.name} • {cartItem.size} • {cartItem.code}
         </p>
         <p className="mt-1 text-sm text-black/50">
-          Qty {cartItem.quantity} · {formatRand(total)}
+          Qty {cartItem.quantity} · {formatPrice(total)}
         </p>
       </div>
 
@@ -116,7 +127,7 @@ function CheckoutForm({ total, cartItem, onClose }: CheckoutFormProps) {
         disabled={!stripe || isProcessing}
         className="w-full mt-6 bg-black text-white py-4 rounded-full font-bold disabled:opacity-60"
       >
-        {isProcessing ? "PROCESSING..." : `PAY ${formatRand(total)}`}
+        {isProcessing ? "PROCESSING..." : `PAY ${formatPrice(total)}`}
       </button>
       <button
         type="button"
@@ -129,19 +140,22 @@ function CheckoutForm({ total, cartItem, onClose }: CheckoutFormProps) {
   )
 }
 
-export default function StripeCheckout({ total, cartItem, onClose }: StripeCheckoutProps) {
-  // Deferred-intent mode: mode/amount/currency WITHOUT clientSecret.
-  // (Stripe throws if clientSecret is combined with these.)
+export default function StripeCheckout({ total, cartItem, clientSecret, onClose }: StripeCheckoutProps) {
   const options: StripeElementsOptions = {
     mode: "payment",
     amount: Math.round(total * 100),
-    currency: "zar",
+    currency: "usd",
     appearance: { theme: "stripe", variables: { borderRadius: "12px", colorPrimary: "#000000" } },
   }
 
   return (
     <Elements stripe={stripePromise} options={options}>
-      <CheckoutForm total={total} cartItem={cartItem} onClose={onClose} />
+      <CheckoutForm
+        total={total}
+        cartItem={cartItem}
+        clientSecret={clientSecret}
+        onClose={onClose}
+      />
     </Elements>
   )
 }

@@ -18,7 +18,7 @@ import type { CheckoutItem } from "../types/checkout"
 const stepBtn = "grid size-8 place-items-center rounded-lg border border-black/30 text-black"
 const DELIVERY_HANDLING_FEE = 15
 
-// Demo item for the Stripe checkout (ZAR). Swap for real cart data when the backend exists.
+// Demo item for the Stripe checkout (USD). Swap for real cart data when the backend exists.
 const cartItem: CheckoutItem = {
   id: "1",
   name: "Jordan 1 Retro High OG",
@@ -32,18 +32,23 @@ export default function CartSheet() {
   const { items, subtotal, isOpen, setOpen, setQty, remove } = useCart()
   const suggestions = sneakers.filter((s) => !items.some((i) => i.id === s.id)).slice(0, 2)
   const [showStripe, setShowStripe] = useState<boolean>(false)
+  const [clientSecret, setClientSecret] = useState<string>("")
+  const cartTotal = subtotal + DELIVERY_HANDLING_FEE
 
   const handleCheckoutClick = async (): Promise<void> => {
-    // Real flow (once the backend exists): create the PaymentIntent here and pass
-    // clientSecret to <StripeCheckout />. With Elements deferred mode the secret is
-    // instead fetched at pay time via createPaymentIntent() in src/lib/payments.ts:
-    //
+    // Real implementation for a future backend:
     // const res = await fetch("/api/create-payment-intent", {
     //   method: "POST",
     //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify({ amount: cartItem.price * cartItem.quantity * 100, currency: "zar" }),
+    //   body: JSON.stringify({
+    //     amount: cartTotal * 100,
+    //     currency: "usd",
+    //   }),
     // })
     // const data = (await res.json()) as { clientSecret: string }
+    // setClientSecret(data.clientSecret)
+
+    setClientSecret("pi_mock_secret_mock")
     setShowStripe(true)
   }
 
@@ -55,13 +60,15 @@ export default function CartSheet() {
   return (
     <Sheet open={isOpen} onOpenChange={handleOpenChange}>
       <SheetContent
-        side="right"
-        className="w-[min(20rem,100vw)] gap-0 overflow-hidden border-0 bg-white p-5 text-black"
+        side="bottom"
+        className="mx-auto h-[min(42rem,calc(100%-1rem))] w-full max-w-md gap-0 overflow-hidden rounded-t-[1.5rem] border-0 bg-white p-5 text-black"
       >
+        <div className="mx-auto mb-3 h-1 w-12 shrink-0 rounded-full bg-black/20" aria-hidden="true" />
         {showStripe ? (
           <StripeCheckout
-            total={cartItem.price * cartItem.quantity}
+            total={cartTotal}
             cartItem={cartItem}
+            clientSecret={clientSecret}
             onClose={() => setShowStripe(false)}
           />
         ) : (

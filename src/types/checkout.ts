@@ -4,6 +4,6 @@ export interface CheckoutItem {
   name: string
   code: string
   size: string
-  price: number // ZAR, whole rand
+  price: number // USD
   quantity: number
 }

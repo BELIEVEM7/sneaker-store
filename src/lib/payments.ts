@@ -9,10 +9,10 @@ export interface PaymentIntentResponse {
  */
 export const IS_MOCK_PAYMENTS = true
 
-/** Amount is in cents (R2 999 = 299900). */
+/** Amount is in cents ($29.99 = 2999). */
 export async function createPaymentIntent(
   amountInCents: number,
-  currency: "zar"
+  currency: "usd"
 ): Promise<PaymentIntentResponse> {
   // --- Real implementation (enable together with IS_MOCK_PAYMENTS = false) ---
   // const res = await fetch("/api/create-payment-intent", {

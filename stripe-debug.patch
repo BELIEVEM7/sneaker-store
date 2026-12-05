@@ -1,0 +1,49 @@
+diff --git a/src/components/StripeCheckout.tsx b/src/components/StripeCheckout.tsx
+index 181bbaf..1d18335 100644
+--- a/src/components/StripeCheckout.tsx
++++ b/src/components/StripeCheckout.tsx
+@@ -18,6 +18,15 @@ interface CheckoutFormProps {
+   onClose: () => void
+ }
+ 
++const getErrorMessage = (err: unknown): string => {
++  if (typeof err === "string" && err) return err
++  if (typeof err === "object" && err !== null && "message" in err) {
++    const { message } = err as { message: unknown }
++    if (typeof message === "string" && message) return message
++  }
++  return "Something went wrong. Please try again."
++}
++
+ const formatRand = (n: number): string => `R${n.toLocaleString("en-ZA")}`
+ 
+ function CheckoutForm({ total, cartItem, onClose }: CheckoutFormProps) {
+@@ -36,14 +45,18 @@ function CheckoutForm({ total, cartItem, onClose }: CheckoutFormProps) {
+ 
+     try {
+       // 1. Validate the form fields and collect the payment details.
++      console.log("[checkout] 1. elements.submit()")
+       const { error: submitError } = await elements.submit()
++      console.log("[checkout] 1 done", submitError)
+       if (submitError) {
+         setErrorMessage(submitError.message ?? "Please check your payment details.")
+         return
+       }
+ 
+       // 2. Ask the backend to create the PaymentIntent (mocked for the demo).
++      console.log("[checkout] 2. createPaymentIntent()")
+       const { clientSecret } = await createPaymentIntent(Math.round(total * 100), "zar")
++      console.log("[checkout] 2 done")
+ 
+       if (IS_MOCK_PAYMENTS) {
+         setIsSuccess(true)
+@@ -65,7 +78,8 @@ function CheckoutForm({ total, cartItem, onClose }: CheckoutFormProps) {
+       }
+       setIsSuccess(true)
+     } catch (err: unknown) {
+-      setErrorMessage(err instanceof Error ? err.message : "Something went wrong. Please try again.")
++      console.error("[checkout] FAILED:", err)
++      setErrorMessage(getErrorMessage(err))
+     } finally {
+       setIsProcessing(false)
+     }

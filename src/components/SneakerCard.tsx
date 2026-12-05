@@ -11,7 +11,7 @@ export default function SneakerCard(sneaker: Sneaker) {
       <article>
         <div className="relative aspect-square overflow-hidden rounded-2xl bg-neutral-100">
           {image ? (
-            <img src={image} alt={`${brand} ${name}`} className="h-full w-full object-cover" />
+            <img src={image} alt={`${brand} ${name}`} className="h-full w-full object-contain" />
           ) : (
             <div className="grid h-full w-full place-items-center text-black/20">
               <Footprints className="size-10" />
