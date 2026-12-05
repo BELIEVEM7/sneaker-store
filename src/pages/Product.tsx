@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { ChevronLeft, Heart } from "lucide-react"
 import { Button } from "../components/ui/button"
@@ -21,7 +21,21 @@ export default function Product() {
   const [sizeError, setSizeError] = useState(false)
   const [saved, setSaved] = useState(false)
   const [added, setAdded] = useState(false)
+  const [showStickyAddToBag, setShowStickyAddToBag] = useState(false)
   const sizeRef = useRef<HTMLDivElement>(null)
+  const inlineAddToBagRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const button = inlineAddToBagRef.current
+    if (!button) return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowStickyAddToBag(!entry.isIntersecting)
+    })
+    observer.observe(button)
+
+    return () => observer.disconnect()
+  }, [])
 
   if (!sneaker) {
     return (
@@ -87,9 +101,11 @@ export default function Product() {
 
           {sizeError && <p className="text-sm text-red-600">Please select a size.</p>}
 
-          <Button onClick={addToBag} className={`${bigButton} bg-black text-white hover:bg-black/85`}>
-            Add to Bag
-          </Button>
+          <div ref={inlineAddToBagRef}>
+            <Button onClick={addToBag} className={`${bigButton} bg-black text-white hover:bg-black/85`}>
+              Add to Bag
+            </Button>
+          </div>
           <Button
             variant="outline"
             onClick={() => setSaved((v) => !v)}
@@ -119,15 +135,16 @@ export default function Product() {
         </div>
       </main>
 
-      {/* Sticky bar, as in the video */}
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-black md:hidden pb-[env(safe-area-inset-bottom,0px)]">
-        <button
-          onClick={addToBag}
-          className="h-14 w-full text-center text-sm font-medium text-white"
-        >
-          {size ? `Add to Bag · ${size}` : "Select a size"}
-        </button>
-      </div>
+      {showStickyAddToBag && (
+        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-black pb-[env(safe-area-inset-bottom,0px)] md:hidden">
+          <button
+            onClick={addToBag}
+            className="h-14 w-full text-center text-sm font-medium text-white"
+          >
+            {size ? `Add to Bag · ${size}` : "Select a size"}
+          </button>
+        </div>
+      )}
 
       <AddedToBagSheet open={added} onOpenChange={setAdded} sneaker={sneaker} size={size} />
     </>
