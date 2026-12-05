@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import {
   Search,
   Menu,
@@ -21,6 +21,7 @@ import {
 } from "./ui/sheet"
 import Logo from "../components/Logo"
 import { useCart } from "../context/CardContext"
+import { useHeaderVisible } from "../hooks/useHeaderVisible"
 
 interface MenuItem {
   id: string
@@ -37,10 +38,15 @@ const menuItems: MenuItem[] = [
 
 export default function Header() {
   const [active, setActive] = useState<string>("home")
-  const { setOpen } = useCart()
-
+  const { setOpen, isOpen } = useCart()
+  const { pathname } = useLocation()
+  const visible = useHeaderVisible(pathname, isOpen)
   return (
-    <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center px-4">
+        <header
+      className={`sticky top-0 z-20 grid h-14 grid-cols-[1fr_auto_1fr] items-center bg-white px-4 transition-transform duration-300 motion-reduce:transition-none ${
+        visible ? "translate-y-0" : "-translate-y-full"
+      }`}
+    >
       <div className="flex items-center justify-start gap-1">
         <Sheet>
           <SheetTrigger

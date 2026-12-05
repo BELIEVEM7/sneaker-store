@@ -1,10 +1,40 @@
+import { useEffect, useState } from "react"
 import { Routes, Route, Link } from "react-router-dom"
 import Layout from "./components/Layout"
 import Home from "./pages/Home"
 import Shop from "./pages/Shop"
 import Product from "./pages/Product"
 
+const SUPPORTED_VIEWPORT_QUERY = "(min-width: 320px) and (max-width: 768px)"
+
 export default function App() {
+  const [isSupportedViewport, setIsSupportedViewport] = useState(
+    () => window.matchMedia(SUPPORTED_VIEWPORT_QUERY).matches,
+  )
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(SUPPORTED_VIEWPORT_QUERY)
+    const updateViewport = (event: MediaQueryListEvent) => {
+      setIsSupportedViewport(event.matches)
+    }
+
+    mediaQuery.addEventListener("change", updateViewport)
+    return () => mediaQuery.removeEventListener("change", updateViewport)
+  }, [])
+
+  if (!isSupportedViewport) {
+    return (
+      <main className="grid min-h-svh place-items-center bg-white px-6 text-center text-black">
+        <div className="max-w-md">
+          <h1 className="text-2xl font-bold">This store is made for mobile and tablet</h1>
+          <p className="mt-3 text-base text-gray-600">
+            Please view this page at a width between 320px and 768px.
+          </p>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <Routes>
       <Route element={<Layout />}>
