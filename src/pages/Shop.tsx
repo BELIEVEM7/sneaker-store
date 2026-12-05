@@ -47,7 +47,7 @@ export default function Shop() {
       {results.length === 0 ? (
         <p className="py-16 text-center text-sm text-black/50">Nothing here right now.</p>
       ) : (
-        <section aria-label="Sneakers" className="grid grid-cols-2 gap-x-3 gap-y-5">
+        <section aria-label="Sneakers" className="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 lg:grid-cols-4">
           {results.map((s) => (
             <SneakerCard key={s.id} {...s} />
           ))}

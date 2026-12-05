@@ -58,18 +58,22 @@ export default function Product() {
             <ChevronLeft className="size-6" />
           </Link>
         </div>
-        <div className="px-4 pb-4">
+        <div className="md:grid md:grid-cols-2 md:items-start md:gap-x-8 md:px-4">
+        <div className="px-4 pb-4 md:col-start-2 md:row-start-1 md:px-0">
           <h1 className="text-lg font-semibold">{sneaker.name}</h1>
           <p className="text-sm text-black/50">{sneaker.brand}</p>
           <p className="mt-2 font-medium">{formatPrice(sneaker.price)}</p>
         </div>
+        </div>
 
-        <ProductGallery
-          images={getGallery(sneaker)}
-          alt={`${sneaker.brand} ${sneaker.name}`}
-        />
+        <div className="md:col-start-1 md:row-span-2 md:row-start-1">
+          <ProductGallery
+            images={getGallery(sneaker)}
+            alt={`${sneaker.brand} ${sneaker.name}`}
+          />
+        </div>
 
-        <div className="space-y-4 px-4 pt-6">
+        <div className="space-y-4 px-4 pt-6 md:col-start-2 md:row-start-2 md:px-0 md:pt-0">
           <div ref={sizeRef}>
             <SizeSelector
               value={size}
@@ -116,7 +120,7 @@ export default function Product() {
       </main>
 
       {/* Sticky bar, as in the video */}
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-black pb-[env(safe-area-inset-bottom,0px)]">
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md bg-black md:hidden pb-[env(safe-area-inset-bottom,0px)]">
         <button
           onClick={addToBag}
           className="h-14 w-full text-center text-sm font-medium text-white"

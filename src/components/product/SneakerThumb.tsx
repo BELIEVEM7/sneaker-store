@@ -5,9 +5,9 @@ import type { Sneaker } from "../../types/sneaker"
 export default function SneakerThumb({ sneaker }: { sneaker: Sneaker }) {
   const [src] = getGallery(sneaker)
   return (
-    <div className="aspect-[4/5] overflow-hidden bg-neutral-100">
+    <div className="aspect-square overflow-hidden bg-white">
       {src ? (
-        <img src={src} alt="" className="h-full w-full object-cover" />
+        <img src={src} alt="" className="h-full w-full object-contain" />
       ) : (
         <div className="grid h-full w-full place-items-center text-black/15">
           <Footprints className="size-12" />

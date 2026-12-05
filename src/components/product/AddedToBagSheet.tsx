@@ -16,6 +16,11 @@ interface Props {
 export default function AddedToBagSheet({ open, onOpenChange, sneaker, size }: Props) {
   const { count, setOpen } = useCart()
 
+  const openCart = () => {
+    onOpenChange(false)
+    setOpen(true)
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -52,15 +57,15 @@ export default function AddedToBagSheet({ open, onOpenChange, sneaker, size }: P
         <div className="space-y-2">
           <Button
             variant="outline"
-            onClick={() => {
-              onOpenChange(false)
-              setOpen(true)
-            }}
+            onClick={openCart}
             className="h-12 w-full rounded-full border-black text-sm font-semibold normal-case tracking-normal"
           >
             View Bag ({count})
           </Button>
-          <Button className="h-12 w-full rounded-full bg-black text-sm font-semibold normal-case tracking-normal text-white hover:bg-black/85">
+          <Button
+            onClick={openCart}
+            className="h-12 w-full rounded-full bg-black text-sm font-semibold normal-case tracking-normal text-white hover:bg-black/85"
+          >
             Checkout
           </Button>
         </div>

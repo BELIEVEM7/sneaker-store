@@ -1,24 +1,17 @@
-import type { Sneaker } from "@/types/sneaker"
+import type { Sneaker } from "../types/sneaker"
 
+const img = (file: string): string => `/images/sneakers/${file}`
+
+// Prices are USD. Check each one on flightclub.com and edit the number.
 export const sneakers: Sneaker[] = [
-  { id: 1, brand: "ASICS", name: "Gel-1130 Black/Pure Silver", price: 123, category: "Running", onSale: false },
-  { id: 2, brand: "Jordan", name: "Air Jordan 4 Black Cat (2025)", price: 300, category: "Trainers", onSale: false },
-  { id: 3, brand: "Jordan", name: "Air Jordan 11 Gamma Blue (2025)", price: 311, category: "Trainers", onSale: false },
-  { id: 4, brand: "Jordan", name: "Air Jordan 11 Legend Blue (2024)", price: 201, category: "Trainers", onSale: false, image: "https://cdn.flightclub.com/TEMPLATE/109644/1.jpg?w=750" },
-  { id: 5, brand: "Jordan", name: "Air Jordan 4 White Cement (2025)", price: 252, category: "Trainers", onSale: false },
-  { id: 6, brand: "ASICS", name: "Gel-1130 White/Pure Silver", price: 122, category: "Running", onSale: false },
-  { id: 7, brand: "Jordan", name: "Air Jordan 5 Black Metallic Reimagined", price: 333, category: "Trainers", onSale: false },
-  { id: 8, brand: "Jordan", name: "Air Jordan 3 Black Cement (2024)", price: 204, category: "Trainers", onSale: false },
-  { id: 9, brand: "Nike", name: "SB x Air Jordan 4 Navy", price: 272, category: "Trainers", onSale: false },
-  { id: 10, brand: "Jordan", name: "Air Jordan 3 Black Cat (2025)", price: 236, category: "Trainers", onSale: false },
-  { id: 11, brand: "Jordan", name: "Air Jordan 4 Fear (2024)", price: 212, category: "Trainers", onSale: false },
-  { id: 12, brand: "Nike", name: "Air Force 1 Low '07 White", price: 87, category: "Trainers", onSale: false },
-  { id: 13, brand: "YZY", name: "YS-01 Black", price: 57, category: "Trainers", onSale: false },
-  { id: 14, brand: "Nike", name: "P-6000 Metallic Silver", price: 105, category: "Running", onSale: false },
-  { id: 15, brand: "Jordan", name: "Air Jordan 5 Wolf Grey (2026)", price: 292, category: "Trainers", onSale: false },
-  { id: 16, brand: "Jordan", name: "Jordan 1 Low OG Travis Scott Velvet Brown", price: 407, category: "Trainers", onSale: false },
-  { id: 17, brand: "Nike", name: "Air Force 1 Low Supreme Black", price: 160, category: "Trainers", onSale: false },
-  { id: 18, brand: "Nike", name: "Dunk Low Panda", price: 67, category: "Trainers", onSale: false },
-  { id: 19, brand: "adidas", name: "Yeezy Slide Slate Marine", price: 111, category: "Sliders", onSale: false },
-  { id: 20, brand: "adidas", name: "Yeezy Slide Onyx", price: 169, category: "Sliders", onSale: false },
+  { id: 1, brand: "ASICS", name: "Gel-Kayano 14", price: 150, category: "Running", onSale: false, image: img("asics-gel-kayano-14.webp") },
+  { id: 2, brand: "adidas", name: "Superstar Black/White", price: 100, category: "Trainers", onSale: false, image: img("adidas-superstar.webp") },
+  { id: 3, brand: "YZY", name: "Foam Runner Onyx", price: 90, category: "Sliders", onSale: false, image: img("yzy-foam-runner-onyx.webp") },
+  { id: 4, brand: "Nike", name: "Air Max 97 OG Silver Bullet (2022)", price: 190, category: "Running", onSale: false, image: img("air-max-97-silver-bullet.webp") },
+  { id: 5, brand: "Nike", name: "Air Force 1 Low '07 Triple White", price: 87, category: "Trainers", onSale: false, image: img("air-force-1-triple-white.webp") },
+  { id: 6, brand: "Nike", name: "Air Max 95 OG Comet Red (2026)", price: 190, category: "Running", onSale: false, image: img("air-max-95-comet-red.webp") },
+  { id: 7, brand: "Jordan", name: "Air Jordan 3 True Blue (2026)", price: 250, category: "Trainers", onSale: false, image: img("jordan-3-true-blue.webp") },
+  { id: 8, brand: "Jordan", name: "Air Jordan 4 Toro Bravo (2026)", price: 250, category: "Trainers", onSale: false, image: img("jordan-4-toro-bravo.webp") },
+  { id: 9, brand: "Jordan", name: "Air Jordan 11 Space Jam (2026)", price: 300, category: "Trainers", onSale: false, image: img("jordan-11-space-jam.webp") },
+  { id: 10, brand: "Jordan", name: "Air Jordan 4 Retro OG Bred", price: 301, category: "Trainers", onSale: false, image: img("jordan-4-bred.webp") },
 ]

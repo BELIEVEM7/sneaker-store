@@ -12,6 +12,7 @@ import {
 import { useCart } from "../context/CardContext"
 import { sneakers } from "../data/sneakers"
 import { formatPrice } from "../lib/money"
+import { getGallery } from "../lib/products"
 import StripeCheckout from "./StripeCheckout"
 import type { CheckoutItem } from "../types/checkout"
 
@@ -60,10 +61,9 @@ export default function CartSheet() {
   return (
     <Sheet open={isOpen} onOpenChange={handleOpenChange}>
       <SheetContent
-        side="bottom"
-        className="mx-auto h-[min(42rem,calc(100%-1rem))] w-full max-w-md gap-0 overflow-hidden rounded-t-[1.5rem] border-0 bg-white p-5 text-black"
+        side="right"
+        className="h-full gap-0 overflow-hidden rounded-l-[1.5rem] border-0 bg-white p-5 text-black data-[side=right]:w-full data-[side=right]:max-w-md data-[side=right]:sm:max-w-md"
       >
-        <div className="mx-auto mb-3 h-1 w-12 shrink-0 rounded-full bg-black/20" aria-hidden="true" />
         {showStripe ? (
           <StripeCheckout
             total={cartTotal}
@@ -95,7 +95,7 @@ export default function CartSheet() {
                   <li key={i.key} className="flex gap-3 rounded-2xl border border-black/15 p-3">
                     <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-neutral-100">
                       {i.image ? (
-                        <img src={i.image} alt="" className="h-full w-full object-cover" />
+                        <img src={i.image} alt="" className="h-full w-full object-contain" />
                       ) : (
                         <Footprints className="size-8 text-black/20" />
                       )}
@@ -153,17 +153,30 @@ export default function CartSheet() {
               <section className="mt-5" aria-label="You may also like">
                 <h3 className="mb-2 text-lg font-bold">You may also like</h3>
                 <div className="grid grid-cols-2 gap-3">
-                  {suggestions.map((s) => (
-                    <div key={s.id} className="rounded-2xl border border-black/15 p-2.5">
-                      <div className="mb-2 grid h-20 place-items-center rounded-xl bg-neutral-100">
-                        <Footprints className="size-7 text-black/20" />
-                      </div>
-                      <p className="line-clamp-2 min-h-[2.25rem] text-sm leading-tight">{s.name}</p>
-                      <div className="mt-2">
-                        <span className="text-sm font-semibold">{formatPrice(s.price)}</span>
-                      </div>
-                    </div>
-                  ))}
+                  {suggestions.map((s) => {
+                    const [image] = getGallery(s)
+
+                    return (
+                      <Link
+                        key={s.id}
+                        to={`/shop/${s.id}`}
+                        onClick={() => setOpen(false)}
+                        className="block rounded-2xl border border-black/15 p-2.5 text-black"
+                      >
+                        <div className="mb-2 grid h-20 place-items-center overflow-hidden rounded-xl bg-neutral-100">
+                          {image ? (
+                            <img src={image} alt={s.name} className="h-full w-full object-contain" />
+                          ) : (
+                            <Footprints className="size-7 text-black/20" />
+                          )}
+                        </div>
+                        <p className="line-clamp-2 min-h-[2.25rem] text-sm leading-tight">{s.name}</p>
+                        <div className="mt-2">
+                          <span className="text-sm font-semibold">{formatPrice(s.price)}</span>
+                        </div>
+                      </Link>
+                    )
+                  })}
                 </div>
               </section>
             )}

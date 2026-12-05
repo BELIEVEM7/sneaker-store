@@ -32,7 +32,7 @@ export default function CompleteTheLook({ items }: { items: Sneaker[] }) {
         className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 [scrollbar-width:none]"
       >
         {items.map((s) => (
-          <Link key={s.id} to={`/shop/${s.id}`} className="w-[70%] shrink-0 snap-start">
+          <Link key={s.id} to={`/shop/${s.id}`} className="w-[70%] shrink-0 snap-start md:w-[30%] lg:w-[22%]">
             <SneakerThumb sneaker={s} />
             <p className="mt-2 text-xs text-black/50">{s.brand}</p>
             <p className="line-clamp-1 text-sm font-medium">{s.name}</p>

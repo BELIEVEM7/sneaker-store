@@ -11,9 +11,9 @@ export default function ProductGallery({ images, alt }: Props) {
 
   return (
     <section aria-label="Product images">
-      <div className="relative aspect-[4/5] overflow-hidden bg-neutral-100">
+      <div className="relative aspect-square overflow-hidden bg-white">
         {images.length ? (
-          <img src={images[index]} alt={alt} className="h-full w-full object-cover" />
+          <img src={images[index]} alt={alt} className="h-full w-full object-contain" />
         ) : (
           <div className="grid h-full w-full place-items-center text-black/15">
             <Footprints className="size-20" />

@@ -60,7 +60,10 @@ export default function Header() {
                   key={id}
                   render={
                     <button
-                      onClick={() => setActive(id)}
+                      onClick={() => {
+                        setActive(id)
+                        if (id === "bag") setOpen(true)
+                      }}
                       aria-current={active === id ? "page" : undefined}
                       className={`flex items-center gap-3 rounded-xl px-3 py-3 text-left text-base font-medium transition-colors ${
                         active === id ? "bg-black text-white" : "text-black hover:bg-black/5"

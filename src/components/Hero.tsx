@@ -11,7 +11,7 @@ interface HeroProps {
 export default function Hero({ image, alt, title, text }: HeroProps) {
   return (
     <section className="relative overflow-hidden rounded-3xl bg-black text-white">
-      <img src={image} alt={alt} className="aspect-[4/5] w-full object-cover" />
+      <img src={image} alt={alt} className="aspect-[4/5] w-full object-cover md:aspect-[16/9] lg:aspect-[21/9]" />
       <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/70" />
 
       <h1 className="absolute inset-x-0 top-0 max-w-[9em] p-5 text-4xl font-semibold leading-[1.02] tracking-tight">
