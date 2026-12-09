@@ -11,6 +11,7 @@ interface CartContextValue {
   add: (sneaker: Sneaker, size?: string) => void
   setQty: (key: string, qty: number) => void
   remove: (key: string) => void
+  clear: () => void
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
@@ -38,6 +39,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     const remove = (key: string) => setItems((prev) => prev.filter((i) => i.key !== key))
 
+    const clear = () => setItems([])
+
     return {
       items,
       count: items.reduce((n, i) => n + i.qty, 0),
@@ -47,6 +50,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       add,
       setQty,
       remove,
+      clear,
     }
   }, [items, isOpen])
 

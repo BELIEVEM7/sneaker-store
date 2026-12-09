@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { Footprints, Heart, Minus, Plus, RotateCcw, Trash2 } from "lucide-react"
 import { Button } from "./ui/button"
 import {
@@ -12,12 +12,12 @@ import {
 import { useCart } from "../context/CardContext"
 import { formatPrice } from "../lib/money"
 import StripeCheckout from "./StripeCheckout"
-import type { CheckoutItem } from "../types/checkout"
+import { buildReceipt, paymentMethodLabel, saveOrder } from "../lib/orders"
 
 const stepBtn = "grid size-8 place-items-center rounded-lg border border-black/30 text-black"
 const DELIVERY_HANDLING_FEE = 15
 
-// Demo item for the Stripe checkout (USD). Swap for real cart data when the backend exists.
+/* Demo item for the Stripe checkout (USD). Swap for real cart data when the backend exists.
 const cartItem: CheckoutItem = {
   id: "1",
   name: "Jordan 1 Retro High OG",
@@ -25,10 +25,11 @@ const cartItem: CheckoutItem = {
   size: "UK 9",
   price: 2999,
   quantity: 1,
-}
+}*/
 
 export default function CartSheet() {
-  const { items, count, subtotal, isOpen, setOpen, setQty, remove } = useCart()
+  const { items, count, subtotal, isOpen, setOpen, setQty, remove, clear } = useCart()
+   const navigate = useNavigate()
   const [showStripe, setShowStripe] = useState<boolean>(false)
   const [clientSecret, setClientSecret] = useState<string>("")
   const cartTotal = subtotal + DELIVERY_HANDLING_FEE
@@ -54,7 +55,20 @@ export default function CartSheet() {
     setOpen(open)
     if (!open) setShowStripe(false) // always reopen on the cart, not mid-payment
   }
-
+  const handlePaid = (paymentType: string): void => {
+    const receipt = buildReceipt({
+      items,
+      subtotal,
+      delivery: DELIVERY_HANDLING_FEE,
+      total: cartTotal,
+      paymentMethod: paymentMethodLabel(paymentType),
+    })
+    saveOrder(receipt)
+    clear()
+    setShowStripe(false)
+    setOpen(false)
+    navigate(`/order/${receipt.code}`, { state: receipt })
+  }
   return (
     <Sheet open={isOpen} onOpenChange={handleOpenChange}>
       <SheetContent
@@ -64,10 +78,11 @@ export default function CartSheet() {
       >
         {showStripe ? (
           <StripeCheckout
-            total={cartTotal}
-            cartItem={cartItem}
+                        total={cartTotal}
+            itemCount={count}
             clientSecret={clientSecret}
             onClose={() => setShowStripe(false)}
+            onPaid={handlePaid}
           />
         ) : (
           <>

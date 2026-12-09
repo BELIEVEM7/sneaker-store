@@ -1,24 +1,17 @@
 import { useState, type FormEvent } from "react"
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js"
 import type { StripeElementsOptions } from "@stripe/stripe-js"
-import { Check } from "lucide-react"
 import { stripePromise } from "../lib/stripe"
 import { createPaymentIntent, IS_MOCK_PAYMENTS } from "../lib/payments"
 import { formatPrice } from "../lib/money"
-import type { CheckoutItem } from "../types/checkout"
 
 interface StripeCheckoutProps {
   total: number // whole USD
-  cartItem: CheckoutItem
+  itemCount: number
   clientSecret: string
   onClose: () => void
-}
-
-interface CheckoutFormProps {
-  total: number
-  cartItem: CheckoutItem
-  clientSecret: string
-  onClose: () => void
+  /** Called after a successful payment with Stripe's payment method type, e.g. "card". */
+  onPaid: (paymentMethodType: string) => void
 }
 
 const getErrorMessage = (err: unknown): string => {
@@ -30,12 +23,13 @@ const getErrorMessage = (err: unknown): string => {
   return "Something went wrong. Please try again."
 }
 
-function CheckoutForm({ total, cartItem, clientSecret, onClose }: CheckoutFormProps) {
+function CheckoutForm({ total, itemCount, clientSecret, onClose, onPaid }: StripeCheckoutProps) {
   const stripe = useStripe()
   const elements = useElements()
   const [isProcessing, setIsProcessing] = useState<boolean>(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [isSuccess, setIsSuccess] = useState<boolean>(false)
+  // Which payment method tab is selected in the Payment Element.
+  const [paymentType, setPaymentType] = useState<string>("card")
 
   const handlePay = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault()
@@ -57,12 +51,12 @@ function CheckoutForm({ total, cartItem, clientSecret, onClose }: CheckoutFormPr
       const resolvedClientSecret = clientSecret || intent.clientSecret
 
       if (IS_MOCK_PAYMENTS) {
-        setIsSuccess(true)
+        onPaid(paymentType)
         return
       }
 
-      // 3. Confirm. redirect: "if_required" keeps the user inside the sheet unless
-      //    the payment method needs a redirect (then Stripe uses return_url).
+      // 3. Confirm. redirect: "if_required" keeps the user in the app unless the
+      //    payment method needs a redirect (then Stripe uses return_url).
       const { error } = await stripe.confirmPayment({
         elements,
         clientSecret: resolvedClientSecret,
@@ -74,7 +68,7 @@ function CheckoutForm({ total, cartItem, clientSecret, onClose }: CheckoutFormPr
         setErrorMessage(error.message ?? "Payment failed. Please try again.")
         return
       }
-      setIsSuccess(true)
+      onPaid(paymentType)
     } catch (err: unknown) {
       setErrorMessage(getErrorMessage(err))
     } finally {
@@ -82,39 +76,16 @@ function CheckoutForm({ total, cartItem, clientSecret, onClose }: CheckoutFormPr
     }
   }
 
-  if (isSuccess) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 py-10 text-center">
-        <div className="grid size-14 place-items-center rounded-full bg-lime-300">
-          <Check className="size-7 text-[#004B23]" />
-        </div>
-        <h3 className="text-xl font-bold">Payment successful</h3>
-        <p className="text-sm text-black/60">
-          {cartItem.name} • {cartItem.size}
-        </p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-4 w-full rounded-full bg-black py-4 font-bold text-white"
-        >
-          DONE
-        </button>
-      </div>
-    )
-  }
-
   return (
     <form onSubmit={handlePay} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <div className="mb-4 rounded-2xl border border-black/15 p-3">
-        <p className="font-semibold leading-tight">
-          {cartItem.name} • {cartItem.size} • {cartItem.code}
-        </p>
+        <p className="font-semibold leading-tight">Order total</p>
         <p className="mt-1 text-sm text-black/50">
-          Qty {cartItem.quantity} · {formatPrice(total)}
+          {itemCount} {itemCount === 1 ? "item" : "items"} · {formatPrice(total)}
         </p>
       </div>
 
-      <PaymentElement />
+      <PaymentElement onChange={(event) => setPaymentType(event.value.type)} />
 
       {errorMessage && (
         <p role="alert" className="mt-4 text-sm font-medium text-red-600">
@@ -140,22 +111,17 @@ function CheckoutForm({ total, cartItem, clientSecret, onClose }: CheckoutFormPr
   )
 }
 
-export default function StripeCheckout({ total, cartItem, clientSecret, onClose }: StripeCheckoutProps) {
+export default function StripeCheckout(props: StripeCheckoutProps) {
   const options: StripeElementsOptions = {
     mode: "payment",
-    amount: Math.round(total * 100),
+    amount: Math.round(props.total * 100),
     currency: "usd",
     appearance: { theme: "stripe", variables: { borderRadius: "12px", colorPrimary: "#000000" } },
   }
 
   return (
     <Elements stripe={stripePromise} options={options}>
-      <CheckoutForm
-        total={total}
-        cartItem={cartItem}
-        clientSecret={clientSecret}
-        onClose={onClose}
-      />
+      <CheckoutForm {...props} />
     </Elements>
   )
 }

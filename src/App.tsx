@@ -4,6 +4,8 @@ import Layout from "./components/Layout"
 import Home from "./pages/Home"
 import Shop from "./pages/Shop"
 import Product from "./pages/Product"
+import OrderConfirmation from "./pages/OrderConfirmation"
+import TrackOrder from "./pages/TrackOrder"
 
 const SUPPORTED_VIEWPORT_QUERY = "(min-width: 320px) and (max-width: 768px)"
 
@@ -41,6 +43,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/shop/:id" element={<Product />} />
+        <Route path="/order/:code" element={<OrderConfirmation />} />
+        <Route path="/track/:code" element={<TrackOrder />} />
         <Route
           path="/success"
           element={
