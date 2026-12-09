@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { Check, Footprints, Heart, Minus, Plus, RotateCcw, Trash2 } from "lucide-react"
+import { Footprints, Heart, Minus, Plus, RotateCcw, Trash2 } from "lucide-react"
 import { Button } from "./ui/button"
 import {
   Sheet,
@@ -10,9 +10,7 @@ import {
   SheetTitle,
 } from "./ui/sheet"
 import { useCart } from "../context/CardContext"
-import { sneakers } from "../data/sneakers"
 import { formatPrice } from "../lib/money"
-import { getGallery } from "../lib/products"
 import StripeCheckout from "./StripeCheckout"
 import type { CheckoutItem } from "../types/checkout"
 
@@ -30,8 +28,7 @@ const cartItem: CheckoutItem = {
 }
 
 export default function CartSheet() {
-  const { items, subtotal, isOpen, setOpen, setQty, remove } = useCart()
-  const suggestions = sneakers.filter((s) => !items.some((i) => i.id === s.id)).slice(0, 2)
+  const { items, count, subtotal, isOpen, setOpen, setQty, remove } = useCart()
   const [showStripe, setShowStripe] = useState<boolean>(false)
   const [clientSecret, setClientSecret] = useState<string>("")
   const cartTotal = subtotal + DELIVERY_HANDLING_FEE
@@ -62,7 +59,8 @@ export default function CartSheet() {
     <Sheet open={isOpen} onOpenChange={handleOpenChange}>
       <SheetContent
         side="right"
-        className="h-full gap-0 overflow-hidden rounded-l-[1.5rem] border-0 bg-white p-5 text-black data-[side=right]:w-full data-[side=right]:max-w-md data-[side=right]:sm:max-w-md"
+        className="h-full gap-0 overflow-hidden rounded-l-[1.5rem] border-0 bg-white p-5 text-black data-[side=right]:max-w-md data-[side=right]:sm:max-w-md"
+        style={{ width: "calc(100vw - 2.5rem)" }}
       >
         {showStripe ? (
           <StripeCheckout
@@ -74,14 +72,14 @@ export default function CartSheet() {
         ) : (
           <>
           <div className="mb-4 flex shrink-0 items-center pr-12">
-            {items.length > 0 ? (
-              <SheetTitle className="inline-flex items-center gap-2 rounded-none bg-lime-300 px-4 py-2 text-base font-bold tracking-normal text-black normal-case">
-                <Check className="size-4 shrink-0 text-[#004B23]" />
-                Added to bag
+            <div className="flex flex-col">
+              <SheetTitle className="text-xl font-bold tracking-normal normal-case text-black">
+                Bag
               </SheetTitle>
-            ) : (
-              <SheetTitle className="sr-only">Your cart</SheetTitle>
-            )}
+              <span className="text-sm text-neutral-500">
+                {count} {count === 1 ? "item" : "items"}
+              </span>
+            </div>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto">
@@ -147,38 +145,6 @@ export default function CartSheet() {
                   </li>
                 ))}
               </ul>
-            )}
-
-            {suggestions.length > 0 && (
-              <section className="mt-5" aria-label="You may also like">
-                <h3 className="mb-2 text-lg font-bold">You may also like</h3>
-                <div className="grid grid-cols-2 gap-3">
-                  {suggestions.map((s) => {
-                    const [image] = getGallery(s)
-
-                    return (
-                      <Link
-                        key={s.id}
-                        to={`/shop/${s.id}`}
-                        onClick={() => setOpen(false)}
-                        className="block rounded-2xl border border-black/15 p-2.5 text-black"
-                      >
-                        <div className="mb-2 grid h-20 place-items-center overflow-hidden rounded-xl bg-neutral-100">
-                          {image ? (
-                            <img src={image} alt={s.name} className="h-full w-full object-contain" />
-                          ) : (
-                            <Footprints className="size-7 text-black/20" />
-                          )}
-                        </div>
-                        <p className="line-clamp-2 min-h-[2.25rem] text-sm leading-tight">{s.name}</p>
-                        <div className="mt-2">
-                          <span className="text-sm font-semibold">{formatPrice(s.price)}</span>
-                        </div>
-                      </Link>
-                    )
-                  })}
-                </div>
-              </section>
             )}
 
             {items.length > 0 && (

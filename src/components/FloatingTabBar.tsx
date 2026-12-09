@@ -18,7 +18,7 @@ const tabs: Tab[] = [
 ]
 
 const base =
-  "relative flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] leading-tight font-medium transition-colors"
+  "relative flex w-full flex-col items-center gap-0.5 rounded-full py-1.5 text-[10px] leading-tight font-medium transition-colors"
 const on = "bg-red-100 text-red-600"
 const off = "bg-neutral-100 text-black/60 hover:bg-neutral-200"
 
