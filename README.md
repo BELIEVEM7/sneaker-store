@@ -15,7 +15,7 @@ A mobile-first sneaker store built with React, TypeScript and Stripe. Browse the
 
 ## Demo
 
-▶ [Watch the 24-second walkthrough](public\videos\demo.mp4)
+▶ [Watch the 24-second walkthrough](public/videos/demo.mp4)
 
 Home → Shop → product → Added to bag → Bag → Stripe checkout → order receipt.
 
